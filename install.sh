@@ -23,5 +23,6 @@ pkill -f -x "$app/Contents/MacOS/PiHelixLinks" 2>/dev/null || true
 mkdir -p "$extension" "$(dirname -- "$app")"
 ditto "$staged" "$app"
 "$lsregister" -f "$app"
+open -g "$app"
 cp "$src/index.ts" "$extension/index.ts"
 printf 'Installed extension: %s\nInstalled URL handler: %s\nRestart Pi in Rex to load it.\n' "$extension" "$app"

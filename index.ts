@@ -117,6 +117,11 @@ export default function (pi: ExtensionAPI) {
     if (ctx.mode !== "tui") return;
     cwd = ctx.cwd;
     try { if (!statSync(app).isDirectory()) return; } catch { return; }
+    const launch = await pi.exec("/usr/bin/open", ["-g", app], { timeout: 5000 });
+    if (launch.code !== 0) {
+      ctx.ui.notify(`Helix links: ${launch.stderr.trim() || "Could not start the URL handler"}`, "error");
+      return;
+    }
     const dir = mkdtempSync("/tmp/pi-hx-"); // private (0700), short enough for macOS Unix sockets
     server = createServer((socket) => {
       socket.setTimeout(2000, () => socket.destroy());

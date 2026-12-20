@@ -18,10 +18,10 @@ plutil -lint "$staged/Contents/Info.plist"
 swiftc -target "$(uname -m)-apple-macosx14.0" "$src/URLHandler.swift" -o "$staged/Contents/MacOS/PiHelixLinks"
 codesign --force --sign - "$staged"
 
-# Quit the installed handler before replacing it so macOS launches the new binary.
 pkill -f -x "$app/Contents/MacOS/PiHelixLinks" 2>/dev/null || true
 mkdir -p "$extension" "$(dirname -- "$app")"
 ditto "$staged" "$app"
 "$lsregister" -f "$app"
+open -g "$app"
 cp "$src/index.ts" "$extension/index.ts"
 printf 'Installed extension: %s\nInstalled URL handler: %s\nRestart Pi in Rex to load it.\n' "$extension" "$app"

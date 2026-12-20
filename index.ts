@@ -21,7 +21,7 @@ function findHelix(): string | undefined {
       if (!isAbsolute(candidate) || !statSync(candidate).isFile()) continue;
       accessSync(candidate, constants.X_OK);
       return candidate;
-    } catch { /* Try the next directory. */ }
+    } catch {}
   }
 }
 
@@ -49,12 +49,10 @@ export function fileTarget(raw: string, cwd: string): string | undefined {
       position = suffix[0];
       input = input.slice(0, suffix.index);
     }
-    // Helix also treats colon-number suffixes as positions. Avoid ambiguity.
     if (!input || /:\d+(?::\d+)?$/.test(input)) return;
     const path = resolve(cwd, input.startsWith("~/") ? join(homedir(), input.slice(2)) : input);
     if (statSync(path).isFile()) return path + position;
   } catch {
-    // Missing file, invalid URL or malformed path: leave the original text alone.
   }
 }
 
@@ -68,7 +66,6 @@ export function rewrite(markdown: string, linkFor: (path: string) => string | un
     }
     if (marker) { fence = marker[1]; return line; }
     if (/^(?: {4}|\t)/.test(line)) return line;
-    // Match links before code spans so a backticked label isn't linked twice.
     return line.replace(/\\.|!?\[[^\]\n]*\]\(<?[^<>\s)]+>?\)|(`+)([^`\n]+)\1/g, (whole, ticks?: string, code?: string) => {
       if (whole.startsWith("!") || whole.startsWith("\\")) return whole;
       if (ticks && code) {
@@ -122,7 +119,7 @@ export default function (pi: ExtensionAPI) {
       ctx.ui.notify(`Helix links: ${launch.stderr.trim() || "Could not start the URL handler"}`, "error");
       return;
     }
-    const dir = mkdtempSync("/tmp/pi-hx-"); // private (0700), short enough for macOS Unix sockets
+    const dir = mkdtempSync("/tmp/pi-hx-");
     server = createServer((socket) => {
       socket.setTimeout(2000, () => socket.destroy());
       socket.on("error", () => {});
@@ -171,14 +168,4 @@ export default function (pi: ExtensionAPI) {
       return `${scheme}://open/${socketId}/${token}`;
     });
   }, { messageTypes: ["assistant", "user", "custom"] });
-
-  pi.registerCommand("hx", {
-    description: "Open a local file in a Rex split: /hx path[:line[:column]]",
-    handler: async (args, ctx) => {
-      cwd = ctx.cwd;
-      const target = fileTarget(args, cwd);
-      if (!target) { ctx.ui.notify("Usage: /hx path[:line[:column]] (existing file)", "warning"); return; }
-      try { await open(target); } catch (error) { ctx.ui.notify(String(error), "error"); }
-    },
-  });
 }

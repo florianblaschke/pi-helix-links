@@ -15,7 +15,6 @@ The installer copies the Pi extension to `~/.pi/agent/extensions/helix-links/ind
 ## Use
 
 - Cmd-click a Markdown link like `[source](src/main.rs#L42)` or a backticked path like `` `src/main.rs:42:3` ``. The file must exist locally. A plain click does not open Helix. If Rex asks you to approve the helper, allow it and Cmd-click again.
-- Run `/hx src/main.rs:42` to open a file without clicking.
 - If `hx` isn't found, set `PI_HELIX_BIN` to the absolute path to your Helix binary before starting Pi. The extension forwards `XDG_CONFIG_HOME` (default `~/.config`) and `HELIX_RUNTIME` when set. If no runtime is set and `~/helix/runtime` exists, it uses that directory.
 
 Only supported local file references in transcript Markdown are rewritten, not arbitrary plain text or tool output. A rendered link expires when the Pi session that made it exits or reloads.
